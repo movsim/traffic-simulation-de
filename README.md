@@ -329,6 +329,32 @@ To change the stationary detector sampling interval, change the constructor call
 
 * Methods influencing the local driving behaviour such as `setCFModelsInRange` (speed limits), `setLCModelsInRange` (overtaking bans or anticipation for entering an off-ramp), or `setLCMandatory` (before lane closings and on onramps)
 
+### Adding a slow car or a stationary obstacle
+
+Add the vehicle once after the scenario has created its `network`. Choose a free position on the road so the vehicle fits without overlapping existing traffic. The longitudinal position `u` is in metres, lane `0` is the leftmost lane, and speed is in metres per second.
+
+```js
+const link = network[0];
+const u = 0.5 * link.roadLen;
+const lane = 0;
+const car = new vehicle(4.5, 1.8, u, lane, 2, "car", link.driver_varcoeff);
+link.veh.push(car);
+link.updateEnvironment();
+```
+
+The car starts at 2 m/s and then follows the scenario's driving model. Use an initial speed of `0` for a car that starts from rest. For a fixed obstruction, use this example instead.
+
+```js
+const link = network[0];
+const u = 0.5 * link.roadLen;
+const lane = 0;
+const obstacle = new vehicle(4.5, 1.8, u, lane, 0, "obstacle");
+link.veh.push(obstacle);
+link.updateEnvironment();
+```
+
+`updateEnvironment()` sorts the vehicles by position and updates their leader and follower indices after insertion.
+
 ### Central simulation `road` update methods called at each time step `dt`
 
 Each of the following methods acts on all vehicles and is called for all links of the `network` before going to the next. As a result, the order of the vehicles or links does not play a role in the update (_parallel update_)
