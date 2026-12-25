@@ -39,24 +39,38 @@ function stationaryDetector(road,u,dtAggr){
     this.vehCount=0; // counting inside each aggregation interval (all lanes)
     this.speedSum=0; // summing inside each aggregation interval
     this.nLanes=this.road.nLanes;
-    this.vehNearOld=(this.u<0.5*this.road.roadLen) 
-	? this.road.findLeaderAt(this.u) : this.road.findFollowerAt(this.u);
+    // positions of the regular vehicles at the last update, by vehicle id
+    this.uOld=this.getPositions();
+}
+
+
+stationaryDetector.prototype.getPositions=function(){
+  return new Map(this.road.veh.filter(function(veh){return veh.isRegularVeh();})
+		 .map(function(veh){return [veh.id, veh.u];}));
 }
 
 
 stationaryDetector.prototype.update=function(time,dt){
-    var vehNear=(this.u<0.5*this.road.roadLen) 
-	? this.road.findLeaderAt(this.u) : this.road.findFollowerAt(this.u);
-    if(vehNear.id != this.vehNearOld.id){
-        // if desired, add single-vehicle data record here
-	if(false){
-	    console.log("stationaryDetector.update: new single-veh",
-			" t=",time," lane=",i," vehID=",vehNear.id);
+    // count every vehicle that has passed this.u since the last update;
+    // several vehicles (lanes) can pass within one time step
+    var L=this.road.roadLen;
+    for(var i=0; i<this.road.veh.length; i++){
+	var veh=this.road.veh[i];
+	var uOld=this.uOld.get(veh.id);
+	if(uOld===undefined){continue;}
+	var toDet=this.u-uOld;   // distance to detector at the last update
+	var moved=veh.u-uOld;    // distance driven since then
+	if(this.road.isRing){    // periodic BC
+	    toDet=(toDet+L)%L;
+	    moved=(moved+L)%L;
 	}
-	this.vehNearOld=vehNear;
-        this.vehCount++;
-	this.speedSum += vehNear.speed;
+	if((toDet>0)&&(toDet<=moved)&&(moved<0.5*L)){
+            // if desired, add single-vehicle data record here
+	    this.vehCount++;
+	    this.speedSum += veh.speed;
+	}
     }
+    this.uOld=this.getPositions();
 
 
     if(time>=this.iAggr*this.dtAggr+this.dtAggr){
@@ -112,6 +126,7 @@ stationaryDetector.prototype.reset=function(){
   this.historySpeed[0]=0;
   this.vehCount=0; // counting inside each aggregation interval (all lanes)
   this.speedSum=0; // summing inside each aggregation interval
+  this.uOld=new Map(); // vehicles are re-initialized at a restart
 }
 
 
