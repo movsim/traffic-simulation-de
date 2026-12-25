@@ -15,12 +15,14 @@ microscopic output also gives the lane index of the passage event
                       (typically, top-level var dt_SDD passed)
 */
 
-function stationaryDetector(road,u,dtAggr){
+function stationaryDetector(road,u,dtAggr,detID){ // detID optional
     //console.log("in stationaryDetector cstr: road=",road);
   this.road=road;
   this.u=u;
   this.dtAggr=dtAggr;
   this.exportString=""; // for export to file
+  this.detID=(typeof detID === 'undefined') ? 'Det0' : detID;
+  
 
     if(this.u>road.roadLen){
 	console.log("Warning: trying to place a detector at position u=",
@@ -48,10 +50,13 @@ stationaryDetector.prototype.update=function(time,dt){
     var vehNear=(this.u<0.5*this.road.roadLen) 
 	? this.road.findLeaderAt(this.u) : this.road.findFollowerAt(this.u);
     if(vehNear.id != this.vehNearOld.id){
-        // if desired, add single-vehicle data record here
+
 	if(false){
+	//if(this.detID==='Det2'){
 	    console.log("stationaryDetector.update: new single-veh",
-			" t=",time," lane=",i," vehID=",vehNear.id);
+			" t=",time," detID=",this.detID,
+			" vehID=",vehNear.id," u=",vehNear.u,
+			" lane=",vehNear.lane);
 	}
 	this.vehNearOld=vehNear;
         this.vehCount++;

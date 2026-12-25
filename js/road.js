@@ -939,9 +939,10 @@ road.prototype.findLeaderAt=function(u){
     }
 
 
-    //if(vehLead.id==-1){
+  //if(vehLead.id==-1){
   if(false){
-	console.log("road.findLeadersAt: warning: no leader found");
+    console.log("road.findLeadersAt: warning: no leader for position u=",
+		u," found");
     }
 
     return vehLead;
@@ -956,9 +957,10 @@ road.prototype.findFollowerAt=function(u){
     //console.log("in road.findFollowerAt");
 
 
-    // initialize virt veh for "no success"
+    // initialize virt veh for "no success" (bug fixed 2026-12-25)
 
-    var vehFollow=new vehicle(0,0,0,0,0,"car"); // new necessary here!
+    var vehFollow=new vehicle(0,0,this.roadLen,0,0,"car"); // new necessary here!
+    vehFollow.id=-1;
 
 
     // do the actual finding
@@ -971,7 +973,8 @@ road.prototype.findFollowerAt=function(u){
 	i--; 
     }
 
-    if(vehFollow.id==-1){
+    //if(vehFollow.id==-1){
+    if(false){
       console.log("road.findFollowersAt: warning: no follower at position ",u,
 		  " on any lane");
     }
