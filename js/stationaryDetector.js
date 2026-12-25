@@ -15,12 +15,14 @@ microscopic output also gives the lane index of the passage event
                       (typically, top-level var dt_SDD passed)
 */
 
-function stationaryDetector(road,u,dtAggr){
+function stationaryDetector(road,u,dtAggr,detID){ // detID optional
     //console.log("in stationaryDetector cstr: road=",road);
   this.road=road;
   this.u=u;
   this.dtAggr=dtAggr;
   this.exportString=""; // for export to file
+  this.detID=(typeof detID === 'undefined') ? 'Det0' : detID;
+  
 
     if(this.u>road.roadLen){
 	console.log("Warning: trying to place a detector at position u=",
@@ -51,23 +53,16 @@ stationaryDetector.prototype.getPositions=function(){
 
 
 stationaryDetector.prototype.update=function(time,dt){
-    // count every vehicle that has passed this.u since the last update;
-    // several vehicles (lanes) can pass within one time step
-    var L=this.road.roadLen;
-    for(var i=0; i<this.road.veh.length; i++){
-	var veh=this.road.veh[i];
-	var uOld=this.uOld.get(veh.id);
-	if(uOld===undefined){continue;}
-	var toDet=this.u-uOld;   // distance to detector at the last update
-	var moved=veh.u-uOld;    // distance driven since then
-	if(this.road.isRing){    // periodic BC
-	    toDet=(toDet+L)%L;
-	    moved=(moved+L)%L;
-	}
-	if((toDet>0)&&(toDet<=moved)&&(moved<0.5*L)){
-            // if desired, add single-vehicle data record here
-	    this.vehCount++;
-	    this.speedSum += veh.speed;
+    var vehNear=(this.u<0.5*this.road.roadLen) 
+	? this.road.findLeaderAt(this.u) : this.road.findFollowerAt(this.u);
+    if(vehNear.id != this.vehNearOld.id){
+
+	if(false){
+	//if(this.detID==='Det2'){
+	    console.log("stationaryDetector.update: new single-veh",
+			" t=",time," detID=",this.detID,
+			" vehID=",vehNear.id," u=",vehNear.u,
+			" lane=",vehNear.lane);
 	}
     }
     this.uOld=this.getPositions();

@@ -383,9 +383,9 @@ ramp.veh.unshift(virtualStandingVeh);
 
 
 var detectors=[];
-detectors[0]=new stationaryDetector(mainroad,0.10*mainroadLen,dt_SDD);
-detectors[1]=new stationaryDetector(mainroad,0.60*mainroadLen,dt_SDD);
-detectors[2]=new stationaryDetector(mainroad,0.90*mainroadLen,dt_SDD);
+detectors[0]=new stationaryDetector(mainroad,0.10*mainroadLen,dt_SDD,'Det1');
+detectors[1]=new stationaryDetector(mainroad,0.60*mainroadLen,dt_SDD,'Det2');
+detectors[2]=new stationaryDetector(mainroad,0.90*mainroadLen,dt_SDD,'Det3');
 
 //</NETWORK>
 
