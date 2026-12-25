@@ -41,8 +41,14 @@ function stationaryDetector(road,u,dtAggr,detID){ // detID optional
     this.vehCount=0; // counting inside each aggregation interval (all lanes)
     this.speedSum=0; // summing inside each aggregation interval
     this.nLanes=this.road.nLanes;
-    this.vehNearOld=(this.u<0.5*this.road.roadLen) 
-	? this.road.findLeaderAt(this.u) : this.road.findFollowerAt(this.u);
+    // positions of the regular vehicles at the last update, by vehicle id
+    this.uOld=this.getPositions();
+}
+
+
+stationaryDetector.prototype.getPositions=function(){
+  return new Map(this.road.veh.filter(function(veh){return veh.isRegularVeh();})
+		 .map(function(veh){return [veh.id, veh.u];}));
 }
 
 
@@ -58,10 +64,8 @@ stationaryDetector.prototype.update=function(time,dt){
 			" vehID=",vehNear.id," u=",vehNear.u,
 			" lane=",vehNear.lane);
 	}
-	this.vehNearOld=vehNear;
-        this.vehCount++;
-	this.speedSum += vehNear.speed;
     }
+    this.uOld=this.getPositions();
 
 
     if(time>=this.iAggr*this.dtAggr+this.dtAggr){
@@ -117,6 +121,7 @@ stationaryDetector.prototype.reset=function(){
   this.historySpeed[0]=0;
   this.vehCount=0; // counting inside each aggregation interval (all lanes)
   this.speedSum=0; // summing inside each aggregation interval
+  this.uOld=new Map(); // vehicles are re-initialized at a restart
 }
 
 
