@@ -15,14 +15,13 @@ microscopic output also gives the lane index of the passage event
                       (typically, top-level var dt_SDD passed)
 */
 
-function stationaryDetector(road,u,dtAggr,detID){ // detID optional
+function stationaryDetector(road,u,dtAggr,detID){ // detID optiona{
     //console.log("in stationaryDetector cstr: road=",road);
   this.road=road;
   this.u=u;
   this.dtAggr=dtAggr;
-  this.exportString=""; // for export to file
   this.detID=(typeof detID === 'undefined') ? 'Det0' : detID;
-  
+  this.exportString=""; // for export to file
 
     if(this.u>road.roadLen){
 	console.log("Warning: trying to place a detector at position u=",
@@ -41,14 +40,8 @@ function stationaryDetector(road,u,dtAggr,detID){ // detID optional
     this.vehCount=0; // counting inside each aggregation interval (all lanes)
     this.speedSum=0; // summing inside each aggregation interval
     this.nLanes=this.road.nLanes;
-    // positions of the regular vehicles at the last update, by vehicle id
-    this.uOld=this.getPositions();
-}
-
-
-stationaryDetector.prototype.getPositions=function(){
-  return new Map(this.road.veh.filter(function(veh){return veh.isRegularVeh();})
-		 .map(function(veh){return [veh.id, veh.u];}));
+    this.vehNearOld=(this.u<0.5*this.road.roadLen) 
+	? this.road.findLeaderAt(this.u) : this.road.findFollowerAt(this.u);
 }
 
 
@@ -56,16 +49,15 @@ stationaryDetector.prototype.update=function(time,dt){
     var vehNear=(this.u<0.5*this.road.roadLen) 
 	? this.road.findLeaderAt(this.u) : this.road.findFollowerAt(this.u);
     if(vehNear.id != this.vehNearOld.id){
-
+        // if desired, add single-vehicle data record here
 	if(false){
-	//if(this.detID==='Det2'){
 	    console.log("stationaryDetector.update: new single-veh",
-			" t=",time," detID=",this.detID,
-			" vehID=",vehNear.id," u=",vehNear.u,
-			" lane=",vehNear.lane);
+			" t=",time," lane=",i," FzID=",vehNear.id);
 	}
+	this.vehNearOld=vehNear;
+        this.vehCount++;
+	this.speedSum += vehNear.speed;
     }
-    this.uOld=this.getPositions();
 
 
     if(time>=this.iAggr*this.dtAggr+this.dtAggr){
@@ -121,7 +113,6 @@ stationaryDetector.prototype.reset=function(){
   this.historySpeed[0]=0;
   this.vehCount=0; // counting inside each aggregation interval (all lanes)
   this.speedSum=0; // summing inside each aggregation interval
-  this.uOld=new Map(); // vehicles are re-initialized at a restart
 }
 
 

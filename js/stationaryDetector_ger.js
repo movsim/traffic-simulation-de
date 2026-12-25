@@ -15,11 +15,12 @@ microscopic output also gives the lane index of the passage event
                       (typically, top-level var dt_SDD passed)
 */
 
-function stationaryDetector(road,u,dtAggr){
+function stationaryDetector(road,u,dtAggr,detID){ // detID optiona{
     //console.log("in stationaryDetector cstr: road=",road);
   this.road=road;
   this.u=u;
   this.dtAggr=dtAggr;
+  this.detID=(typeof detID === 'undefined') ? 'Det0' : detID;
   this.exportString=""; // for export to file
 
     if(this.u>road.roadLen){
