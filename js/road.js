@@ -3771,6 +3771,7 @@ road.prototype.updateBCup=function(Qin,dt,route){
 	          spaceMax=space;
 	}
       }
+      space=spaceMax; // gap of the selected lane, also used for the speed
       success=(space>=smin);
     }
  
