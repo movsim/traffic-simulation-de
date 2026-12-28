@@ -461,6 +461,17 @@ road.prototype.updateExportString=function(){
       var heading=(this.veh[i].speed>1e-4)
 	  ? this.veh[i].dvdt/this.veh[i].speed : 0;
       let iLead=this.veh[i].iLead;
+      let idLead=this.veh[iLead].id;
+      let speedLead=this.veh[iLead].speed;
+      let gap=this.veh[iLead].u-this.veh[iLead].len-this.veh[i].u;
+      if(this.isRing){ // leader distance in (0,roadLen], also just after u wraps
+	if(this.veh[iLead].u<=this.veh[i].u){gap+=this.roadLen;}
+      }
+      else if(iLead>=i){ // no leader; free outflow as in calcAccelerations
+	idLead=-1;
+	gap=10000;
+	speedLead=this.veh[i].speed;
+      }
       this.exportString=this.exportString+"\n"+time.toFixed(2)
         + "\t"+this.veh[i].id
         + "\t"+this.veh[i].u.toFixed(2)
@@ -469,9 +480,9 @@ road.prototype.updateExportString=function(){
         + "\t"+this.veh[i].speed.toFixed(2)
         + "\t"+heading.toFixed(2)
         + "\t"+this.veh[i].acc.toFixed(2)
-        + "\t"+this.veh[iLead].id
-	+ "\t"+(this.veh[iLead].u-this.veh[iLead].len-this.veh[i].u).toFixed(2)
-	+ "\t"+this.veh[iLead].speed.toFixed(2)
+        + "\t"+idLead
+	+ "\t"+gap.toFixed(2)
+	+ "\t"+speedLead.toFixed(2)
         +"";
     }
   }
